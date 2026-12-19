@@ -4,11 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>1807 Barber Shop MOY — Tarjeta de Lealtad</title>
+  <link rel="icon" type="image/png" href="./Logo.png" />
   <style>
     :root {
-      --navy: #081430;
-      --red: #E1062C;
-      --cyan: #00A8E8;
+      --navy: #071430;
+      --red: #D90429;
+      --cyan: #0099D8;
       --white: #FFFFFF;
       --bg: #eef2f7;
       --muted: #64748b;
@@ -27,23 +28,64 @@
       background: var(--white);
       border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 14px 36px rgba(8, 20, 48, 0.12);
+      box-shadow: 0 14px 36px rgba(7, 20, 48, 0.14);
+    }
+    .barber-stripe {
+      height: 7px;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--red) 0 12px,
+        var(--white) 12px 24px,
+        var(--navy) 24px 36px,
+        var(--cyan) 36px 48px
+      );
     }
     .header {
-      background: linear-gradient(135deg, var(--navy) 0%, #0f2557 100%);
+      background: linear-gradient(135deg, var(--navy) 0%, #0d2454 100%);
       color: var(--white);
-      padding: 20px;
-      border-bottom: 4px solid var(--red);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 3px solid var(--cyan);
+    }
+    .logo-wrap {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 3px solid var(--red);
+      box-shadow: 0 0 0 2px var(--cyan);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
     .header small {
       color: var(--cyan);
-      font-weight: 700;
-      letter-spacing: 0.06em;
+      font-weight: 800;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
       display: block;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
+      font-size: 0.74rem;
     }
-    .header h1 { margin: 0; font-size: 1.35rem; }
+    .header h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      line-height: 1.15;
+    }
+    .header p {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.85);
+    }
     .body { padding: 20px; }
     .row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     input, select {
@@ -72,7 +114,8 @@
     button.ghost { background: #e2e8f0; color: var(--navy); }
     .status { font-size: 0.9rem; color: var(--muted); min-height: 20px; margin-bottom: 8px; }
     .client-box {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #dbe4f0;
+      border-left: 5px solid var(--navy);
       border-radius: 14px;
       padding: 16px;
       margin-top: 12px;
@@ -103,6 +146,8 @@
     .slot.done { background: var(--navy); color: var(--white); border-style: solid; border-color: var(--navy); }
     .slot.promo50 { border-color: var(--cyan); }
     .slot.promo10 { border-color: var(--red); }
+    .slot.done.promo50 { box-shadow: inset 0 0 0 2px var(--cyan); }
+    .slot.done.promo10 { box-shadow: inset 0 0 0 2px var(--red); }
     .admin {
       margin-top: 22px;
       padding-top: 16px;
@@ -132,13 +177,26 @@
       padding: 7px 10px;
       border-radius: 8px;
     }
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 16px;
+    }
   </style>
 </head>
 <body>
   <div class="card">
+    <div class="barber-stripe"></div>
     <div class="header">
-      <small>Programa de Lealtad</small>
-      <h1>1807 Barber Shop MOY</h1>
+      <div class="logo-wrap">
+        <img src="./Logo.png" alt="Logo 1807 Barber Shop MOY" />
+      </div>
+      <div>
+        <small>Programa de Lealtad</small>
+        <h1>1807 Barber Shop MOY</h1>
+        <p>Elegancia y estilo · Donde el cliente es familia</p>
+      </div>
     </div>
 
     <div class="body">
@@ -191,6 +249,10 @@
             <div id="adminList"></div>
           </div>
         </div>
+      </div>
+
+      <div class="footer-note">
+        Sello 5: 50% de descuento · Sello 10: Corte gratis
       </div>
     </div>
   </div>
