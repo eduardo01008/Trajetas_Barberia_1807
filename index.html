@@ -214,20 +214,21 @@
     }
     .list-item:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(7, 20, 48, 0.06); }
     .list-item small { color: var(--muted); display: block; margin-top: 3px; }
-    .wa-link {
+    .wa-btn {
       display: inline-block;
-      text-decoration: none;
+      border: 0;
       background: #16a34a;
       color: #fff;
       font-weight: 700;
       font-size: 0.82rem;
       padding: 7px 10px;
       border-radius: 8px;
+      cursor: pointer;
       transition: transform 0.16s var(--ease), filter 0.16s var(--ease);
       will-change: transform;
     }
-    .wa-link:hover { transform: translateY(-1px); filter: brightness(1.06); }
-    .wa-link:active { transform: scale(0.97); }
+    .wa-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .wa-btn:active { transform: scale(0.97); }
     .edit-box {
       border: 1px solid #bae6fd;
       background: #f0f9ff;
@@ -378,11 +379,34 @@
       return `+504 ${local}`;
     }
 
-    function waHnUrl(phone, text) {
+    function normalizeHnDigits(phone) {
       const digits = String(phone || '').replace(/\D/g, '');
       if (!digits) return '';
-      const full = digits.startsWith('504') ? digits : `504${digits}`;
-      return `https://wa.me/${full}?text=${encodeURIComponent(text)}`;
+      return digits.startsWith('504') ? digits : `504${digits}`;
+    }
+
+    function openWhatsAppApp(phone, text) {
+      const full = normalizeHnDigits(phone);
+      if (!full) return;
+      const encoded = encodeURIComponent(text);
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+
+      if (isMobile) {
+        // En móvil, whatsapp:// intenta abrir la app nativa y cae a api.whatsapp.com si no responde
+        const appUrl = `whatsapp://send?phone=${full}&text=${encoded}`;
+        const webFallback = `https://api.whatsapp.com/send?phone=${full}&text=${encoded}`;
+        const start = Date.now();
+        window.location.href = appUrl;
+        setTimeout(() => {
+          if (Date.now() - start < 1900 && !document.hidden) {
+            window.open(webFallback, '_blank', 'noopener');
+          }
+        }, 1200);
+        return;
+      }
+
+      // En Windows/escritorio, el protocolo whatsapp:// invoca directamente la app instalada
+      window.location.href = `whatsapp://send?phone=${full}&text=${encoded}`;
     }
 
     function setBusy(busy, msg = '') {
@@ -517,7 +541,7 @@
         else if (days !== null) warnBadge = `<span class="badge">Hace ${days} días</span>`;
 
         const phoneFormatted = formatHnPhone(c.telefono);
-        const waHref = waHnUrl(c.telefono, `Hola ${c.nombre}, te saludamos de 1807 BARBER SHOP MOY. ¡Te esperamos pronto!`);
+        const hasPhone = Boolean(normalizeHnDigits(c.telefono));
         const stagger = Math.min(idx, 10);
 
         return `
@@ -534,11 +558,18 @@
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <button class="ghost" onclick="selectFromAdmin(${c.row})">Abrir</button>
               <button class="ghost" onclick="editFromAdmin(${c.row})">Editar</button>
-              ${waHref ? `<a class="wa-link" target="_blank" rel="noopener" href="${waHref}">WhatsApp</a>` : ''}
+              ${hasPhone ? `<button class="wa-btn" type="button" onclick="waFromAdmin(${c.row})">WhatsApp</button>` : ''}
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function waFromAdmin(row) {
+      const c = adminClients.find((item) => Number(item.row) === Number(row));
+      if (!c) return;
+      const msg = `Hola ${c.nombre}, te saludamos de 1807 BARBER SHOP MOY. ¡Te esperamos pronto!`;
+      openWhatsAppApp(c.telefono, msg);
     }
 
     function selectFromAdmin(row) {
