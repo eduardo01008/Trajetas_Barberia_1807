@@ -76,16 +76,8 @@
       margin-bottom: 2px;
       font-size: 0.74rem;
     }
-    .header h1 {
-      margin: 0;
-      font-size: 1.3rem;
-      line-height: 1.15;
-    }
-    .header p {
-      margin: 4px 0 0;
-      font-size: 0.82rem;
-      color: rgba(255, 255, 255, 0.85);
-    }
+    .header h1 { margin: 0; font-size: 1.3rem; line-height: 1.15; }
+    .header p { margin: 4px 0 0; font-size: 0.82rem; color: rgba(255, 255, 255, 0.85); }
     .body { padding: 20px; }
     .row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     input, select {
@@ -177,6 +169,13 @@
       padding: 7px 10px;
       border-radius: 8px;
     }
+    .edit-box {
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
     .footer-note {
       text-align: center;
       font-size: 0.78rem;
@@ -235,6 +234,17 @@
             <button class="cyan" onclick="sendAction('redeem_50')">Canjear 50% (Sello 5)</button>
             <button class="red" onclick="sendAction('redeem_free')">Canjear Gratis (Sello 10)</button>
             <button onclick="sendAction('reset_cycle')">Reiniciar Ciclo</button>
+            <button class="ghost" style="grid-column: span 2;" onclick="openEditForCurrent()">Editar nombre / teléfono</button>
+          </div>
+
+          <div id="editBox" class="edit-box" style="display:none;">
+            <strong style="display:block; margin-bottom:8px;">Editar cliente</strong>
+            <div class="row"><input id="editName" type="text" placeholder="Nombre completo" /></div>
+            <div class="row">
+              <input id="editPhone" type="tel" placeholder="Teléfono (ej. 9545-8842)" />
+              <button class="cyan" onclick="saveClientEdit()">Guardar cambios</button>
+              <button class="ghost" onclick="cancelEdit()">Cancelar</button>
+            </div>
           </div>
 
           <div id="listSection" style="display:none; margin-top:16px;">
@@ -260,6 +270,7 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwIdZzb4g5l7aOZeHMqVEOK0oBia5q3I05uMxncAEb0iv8ZHzXsBOjgq53h5tND6jlJ/exec';
     let currentClient = null;
+    let editingRow = null;
     let adminPin = '';
     let adminClients = [];
 
@@ -271,6 +282,9 @@
       const digits = String(phone || '').replace(/\D/g, '');
       if (!digits) return '';
       const local = digits.startsWith('504') ? digits.slice(3) : digits;
+      if (local.length === 8) {
+        return `+504 ${local.slice(0, 4)}-${local.slice(4)}`;
+      }
       return `+504 ${local}`;
     }
 
@@ -291,9 +305,52 @@
       box.style.display = box.style.display === 'none' ? 'block' : 'none';
     }
 
+    function openEditClient(client) {
+      if (!client || !adminPin) return;
+      editingRow = client.row;
+      document.getElementById('editName').value = client.nombre || '';
+      const digits = String(client.telefono || '').replace(/\D/g, '');
+      const local = digits.startsWith('504') ? digits.slice(3) : digits;
+      document.getElementById('editPhone').value = local.length === 8 ? `${local.slice(0, 4)}-${local.slice(4)}` : local;
+      document.getElementById('editBox').style.display = 'block';
+    }
+
+    function openEditForCurrent() {
+      if (currentClient) openEditClient(currentClient);
+    }
+
+    function cancelEdit() {
+      editingRow = null;
+      document.getElementById('editBox').style.display = 'none';
+    }
+
+    async function saveClientEdit() {
+      if (!editingRow || !adminPin) return;
+      const nombre = document.getElementById('editName').value.trim();
+      const telefono = document.getElementById('editPhone').value.trim();
+      if (!nombre || !telefono) return alert('Completa nombre y teléfono.');
+
+      setBusy(true, 'Guardando cambios...');
+      try {
+        const data = await postApi({ pin: adminPin, action: 'update_client', row: editingRow, nombre, telefono });
+        if (!data.ok) {
+          setBusy(false, '');
+          return alert(data.error || 'No se pudo actualizar.');
+        }
+        cancelEdit();
+        if (currentClient && Number(currentClient.row) === Number(data.client.row)) {
+          selectClient(data.client);
+        }
+        await loadAdminList();
+      } catch (err) {
+        setBusy(false, 'Error al guardar cambios.');
+      }
+    }
+
     function logoutAdmin() {
       adminPin = '';
       adminClients = [];
+      cancelEdit();
       document.getElementById('pinInput').value = '';
       document.getElementById('adminPanel').style.display = 'none';
       document.getElementById('adminActions').style.display = 'none';
@@ -369,8 +426,9 @@
               <small>Frecuencia: ${escapeHtml(c.frecuencia_resumen || 'Sin historial')}</small>
               <small>Última visita: ${escapeHtml(c.ultima_visita || 'Sin registro')}</small>
             </div>
-            <div style="display:flex; gap:6px; align-items:center;">
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <button class="ghost" onclick="selectFromAdmin(${c.row})">Abrir</button>
+              <button class="ghost" onclick="editFromAdmin(${c.row})">Editar</button>
               ${waHref ? `<a class="wa-link" target="_blank" rel="noopener" href="${waHref}">WhatsApp</a>` : ''}
             </div>
           </div>
@@ -381,6 +439,11 @@
     function selectFromAdmin(row) {
       const found = adminClients.find((c) => Number(c.row) === Number(row));
       if (found) selectClient(found);
+    }
+
+    function editFromAdmin(row) {
+      const found = adminClients.find((c) => Number(c.row) === Number(row));
+      if (found) openEditClient(found);
     }
 
     function copyInactiveForGroup() {
