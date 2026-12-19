@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1807 Barber Shop MOY — Tarjeta de Lealtad</title>
+  <style>
+    :root {
+      --navy: #081430;
+      --red: #E1062C;
+      --cyan: #00A8E8;
+      --white: #FFFFFF;
+      --bg: #eef2f7;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      margin: 0;
+      padding: 16px;
+    }
+    .card {
+      max-width: 500px;
+      margin: 0 auto;
+      background: var(--white);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(8, 20, 48, 0.12);
+    }
+    .header {
+      background: linear-gradient(135deg, var(--navy) 0%, #0f2557 100%);
+      color: var(--white);
+      padding: 20px;
+      border-bottom: 4px solid var(--red);
+    }
+    .header small {
+      color: var(--cyan);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+    .body { padding: 20px; }
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    input {
+      flex: 1;
+      padding: 11px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+    }
+    input:focus { border-color: var(--cyan); }
+    button {
+      padding: 11px 14px;
+      border: 0;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--navy);
+      color: var(--white);
+      font-size: 0.92rem;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.red { background: var(--red); color: var(--white); }
+    button.cyan { background: var(--cyan); color: var(--navy); }
+    .status {
+      font-size: 0.9rem;
+      color: var(--muted);
+      min-height: 20px;
+      margin-bottom: 8px;
+    }
+    .client-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 12px;
+      background: #f8fafc;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+    .badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: var(--navy);
+    }
+    .badge.ready { background: #dcfce7; color: #166534; }
+    .badge.used { background: #fee2e2; color: #991b1b; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .slot {
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 12px 4px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+      background: var(--white);
+    }
+    .slot.done {
+      background: var(--navy);
+      color: var(--white);
+      border-style: solid;
+      border-color: var(--navy);
+    }
+    .slot.promo50 { border-color: var(--cyan); }
+    .slot.promo10 { border-color: var(--red); }
+    .slot.done.promo50 { box-shadow: inset 0 0 0 2px var(--cyan); }
+    .slot.done.promo10 { box-shadow: inset 0 0 0 2px var(--red); }
+    .admin {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 2px dashed #cbd5e1;
+    }
+    .admin h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .results {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <small>Programa de Lealtad</small>
+      <h1>1807 Barber Shop MOY</h1>
+    </div>
+
+    <div class="body">
+      <div class="row">
+        <input id="searchInput" type="text" placeholder="Busca tu nombre o teléfono" />
+        <button id="btnSearch" onclick="searchClient()">Buscar</button>
+      </div>
+
+      <div id="status" class="status"></div>
+      <div id="results" class="results"></div>
+      <div id="cardView"></div>
+
+      <div class="admin">
+        <h2>Panel de Encargado</h2>
+        <div class="row">
+          <input id="pinInput" type="password" placeholder="PIN del encargado" />
+          <button class="cyan" onclick="toggleCreate()">+ Nuevo cliente</button>
+        </div>
+
+        <div id="createBox" style="display:none; margin-bottom:12px;">
+          <div class="row">
+            <input id="newName" type="text" placeholder="Nombre completo" />
+          </div>
+          <div class="row">
+            <input id="newPhone" type="tel" placeholder="Teléfono (ej. 9999-0000)" />
+            <button id="btnCreate" class="red" onclick="createClient()">Guardar</button>
+          </div>
+        </div>
+
+        <div id="adminActions" class="actions" style="display:none;">
+          <button class="action-btn" onclick="sendAction('add_stamp')">+1 Sello</button>
+          <button class="cyan action-btn" onclick="sendAction('redeem_50')">Canjear 50% (Sello 5)</button>
+          <button class="red action-btn" onclick="sendAction('redeem_free')">Canjear Gratis (Sello 10)</button>
+          <button class="action-btn" onclick="sendAction('reset_cycle')">Reiniciar Ciclo</button>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        Sello 5: 50% de descuento · Sello 10: Corte gratis
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwIdZzb4g5l7aOZeHMqVEOK0oBia5q3I05uMxncAEb0iv8ZHzXsBOjgq53h5tND6jlJ/exec';
+    let currentClient = null;
+
+    document.getElementById('searchInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') searchClient();
+    });
+
+    function setBusy(busy, msg = '') {
+      document.getElementById('status').textContent = msg;
+      document.querySelectorAll('button').forEach((b) => (b.disabled = busy));
+    }
+
+    function getPin() {
+      const pin = document.getElementById('pinInput').value.trim();
+      if (!pin) {
+        alert('Ingresa el PIN del encargado.');
+        return null;
+      }
+      return pin;
+    }
+
+    function toggleCreate() {
+      const box = document.getElementById('createBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    async function searchClient() {
+      const q = document.getElementById('searchInput').value.trim();
+      if (!q) return;
+
+      setBusy(true, 'Buscando cliente...');
+      document.getElementById('results').innerHTML = '';
+
+      try {
+        const res = await fetch(`${API_URL}?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+
+        if (!data.ok || !data.clients || !data.clients.length) {
+          currentClient = null;
+          document.getElementById('adminActions').style.display = 'none';
+          document.getElementById('cardView').innerHTML = '';
+          setBusy(false, 'No se encontraron clientes con ese dato.');
+          return;
+        }
+
+        if (data.clients.length === 1) {
+          selectClient(data.clients[0]);
+          setBusy(false, '');
+        } else {
+          const resultsEl = document.getElementById('results');
+          data.clients.forEach((c) => {
+            const btn = document.createElement('button');
+            btn.textContent = `${c.nombre} (${c.telefono})`;
+            btn.onclick = () => selectClient(c);
+            resultsEl.appendChild(btn);
+          });
+          setBusy(false, 'Selecciona un cliente:');
+        }
+      } catch (err) {
+        setBusy(false, 'Error al consultar el servidor.');
+      }
+    }
+
+    function selectClient(client) {
+      currentClient = client;
+      document.getElementById('adminActions').style.display = 'grid';
+      renderCard(client);
+    }
+
+    function renderCard(c) {
+      const slots = Array.from({ length: 10 }, (_, idx) => {
+        const n = idx + 1;
+        const done = n <= Number(c.sellos) ? 'done' : '';
+        const promo = n === 5 ? 'promo50' : (n === 10 ? 'promo10' : '');
+        const label = n === 5 ? '5 · 50%' : (n === 10 ? '10 · FREE' : n);
+        return `<div class="slot ${done} ${promo}">${label}</div>`;
+      }).join('');
+
+      const status50 = c.canje_50
+        ? '<span class="badge used">50%: Canjeado</span>'
+        : (c.sellos >= 5 ? '<span class="badge ready">50%: Disponible</span>' : '<span class="badge">50%: Pendiente</span>');
+
+      const statusFree = c.canje_gratis
+        ? '<span class="badge used">Gratis: Canjeado</span>'
+        : (c.sellos >= 10 ? '<span class="badge ready">Gratis: Disponible</span>' : '<span class="badge">Gratis: Pendiente</span>');
+
+      document.getElementById('cardView').innerHTML = `
+        <div class="client-box">
+          <strong>${escapeHtml(c.nombre)}</strong> · <span>${escapeHtml(c.telefono)}</span>
+          <div class="badges">
+            <span class="badge">Sellos: ${c.sellos}/10</span>
+            ${status50}
+            ${statusFree}
+            <span class="badge">Ciclos: ${c.ciclos}</span>
+          </div>
+          <div class="grid">${slots}</div>
+          <small style="color: var(--muted);">Última visita: ${escapeHtml(c.ultima_visita || 'Sin registro')}</small>
+        </div>
+      `;
+    }
+
+    async function postApi(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function createClient() {
+      const pin = getPin();
+      if (!pin) return;
+
+      const nombre = document.getElementById('newName').value.trim();
+      const telefono = document.getElementById('newPhone').value.trim();
+      if (!nombre || !telefono) {
+        alert('Completa nombre y teléfono.');
+        return;
+      }
+
+      setBusy(true, 'Registrando cliente...');
+      try {
+        const data = await postApi({ pin, action: 'create', nombre, telefono });
+        if (!data.ok) {
+          setBusy(false, '');
+          alert(data.error || 'No se pudo crear el cliente.');
+          return;
+        }
+        document.getElementById('newName').value = '';
+        document.getElementById('newPhone').value = '';
+        document.getElementById('createBox').style.display = 'none';
+        selectClient(data.client);
+        setBusy(false, 'Cliente registrado.');
+      } catch (err) {
+        setBusy(false, 'Error al guardar el cliente.');
+      }
+    }
+
+    async function sendAction(action) {
+      if (!currentClient) return;
+      const pin = getPin();
+      if (!pin) return;
+
+      setBusy(true, 'Actualizando tarjeta...');
+      try {
+        const data = await postApi({ pin, action, row: currentClient.row });
+        if (!data.ok) {
+          setBusy(false, '');
+          alert(data.error || 'No se pudo aplicar la acción.');
+          return;
+        }
+        selectClient(data.client);
+        setBusy(false, 'Tarjeta actualizada.');
+      } catch (err) {
+        setBusy(false, 'Error al actualizar.');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
