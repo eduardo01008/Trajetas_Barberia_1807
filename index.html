@@ -22,7 +22,7 @@
       padding: 16px;
     }
     .card {
-      max-width: 500px;
+      max-width: 640px;
       margin: 0 auto;
       background: var(--white);
       border-radius: 18px;
@@ -43,25 +43,19 @@
       display: block;
       margin-bottom: 4px;
     }
-    .header h1 {
-      margin: 0;
-      font-size: 1.35rem;
-    }
+    .header h1 { margin: 0; font-size: 1.35rem; }
     .body { padding: 20px; }
-    .row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    input {
+    .row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    input, select {
       flex: 1;
+      min-width: 160px;
       padding: 11px 13px;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       outline: none;
     }
-    input:focus { border-color: var(--cyan); }
+    input:focus, select:focus { border-color: var(--cyan); }
     button {
       padding: 11px 14px;
       border: 0;
@@ -70,17 +64,13 @@
       cursor: pointer;
       background: var(--navy);
       color: var(--white);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     button.red { background: var(--red); color: var(--white); }
     button.cyan { background: var(--cyan); color: var(--navy); }
-    .status {
-      font-size: 0.9rem;
-      color: var(--muted);
-      min-height: 20px;
-      margin-bottom: 8px;
-    }
+    button.ghost { background: #e2e8f0; color: var(--navy); }
+    .status { font-size: 0.9rem; color: var(--muted); min-height: 20px; margin-bottom: 8px; }
     .client-box {
       border: 1px solid #e2e8f0;
       border-radius: 14px;
@@ -88,12 +78,7 @@
       margin-top: 12px;
       background: #f8fafc;
     }
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 10px 0 14px;
-    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
     .badge {
       padding: 5px 10px;
       border-radius: 999px;
@@ -104,12 +89,8 @@
     }
     .badge.ready { background: #dcfce7; color: #166534; }
     .badge.used { background: #fee2e2; color: #991b1b; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin: 12px 0;
-    }
+    .badge.warn { background: #fef3c7; color: #92400e; }
+    .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0; }
     .slot {
       border: 2px dashed #94a3b8;
       border-radius: 12px;
@@ -119,42 +100,37 @@
       font-size: 0.82rem;
       background: var(--white);
     }
-    .slot.done {
-      background: var(--navy);
-      color: var(--white);
-      border-style: solid;
-      border-color: var(--navy);
-    }
+    .slot.done { background: var(--navy); color: var(--white); border-style: solid; border-color: var(--navy); }
     .slot.promo50 { border-color: var(--cyan); }
     .slot.promo10 { border-color: var(--red); }
-    .slot.done.promo50 { box-shadow: inset 0 0 0 2px var(--cyan); }
-    .slot.done.promo10 { box-shadow: inset 0 0 0 2px var(--red); }
     .admin {
-      margin-top: 20px;
+      margin-top: 22px;
       padding-top: 16px;
       border-top: 2px dashed #cbd5e1;
     }
-    .admin h2 {
-      margin: 0 0 10px;
-      font-size: 1rem;
-    }
-    .actions {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .results {
+    .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .results { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .list-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      background: #fff;
       display: flex;
+      justify-content: space-between;
+      gap: 10px;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
     }
-    .footer-note {
-      text-align: center;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 14px;
+    .list-item small { color: var(--muted); display: block; margin-top: 3px; }
+    .wa-link {
+      display: inline-block;
+      text-decoration: none;
+      background: #16a34a;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 7px 10px;
+      border-radius: 8px;
     }
   </style>
 </head>
@@ -168,7 +144,7 @@
     <div class="body">
       <div class="row">
         <input id="searchInput" type="text" placeholder="Busca tu nombre o teléfono" />
-        <button id="btnSearch" onclick="searchClient()">Buscar</button>
+        <button onclick="searchClient()">Buscar</button>
       </div>
 
       <div id="status" class="status"></div>
@@ -176,32 +152,45 @@
       <div id="cardView"></div>
 
       <div class="admin">
-        <h2>Panel de Encargado</h2>
         <div class="row">
           <input id="pinInput" type="password" placeholder="PIN del encargado" />
-          <button class="cyan" onclick="toggleCreate()">+ Nuevo cliente</button>
+          <button class="cyan" onclick="unlockAdmin()">Entrar (Admin)</button>
         </div>
 
-        <div id="createBox" style="display:none; margin-bottom:12px;">
+        <div id="adminPanel" style="display:none;">
           <div class="row">
-            <input id="newName" type="text" placeholder="Nombre completo" />
+            <button class="cyan" onclick="toggleCreate()">+ Nuevo cliente</button>
+            <button onclick="loadAdminList()">Ver lista de clientes</button>
+            <button class="ghost" onclick="logoutAdmin()">Salir</button>
           </div>
-          <div class="row">
-            <input id="newPhone" type="tel" placeholder="Teléfono (ej. 9999-0000)" />
-            <button id="btnCreate" class="red" onclick="createClient()">Guardar</button>
+
+          <div id="createBox" style="display:none; margin-bottom:12px;">
+            <div class="row"><input id="newName" type="text" placeholder="Nombre completo" /></div>
+            <div class="row">
+              <input id="newPhone" type="tel" placeholder="Teléfono (ej. 9999-0000)" />
+              <button class="red" onclick="createClient()">Guardar</button>
+            </div>
+          </div>
+
+          <div id="adminActions" class="actions" style="display:none;">
+            <button onclick="sendAction('add_stamp')">+1 Sello</button>
+            <button class="cyan" onclick="sendAction('redeem_50')">Canjear 50% (Sello 5)</button>
+            <button class="red" onclick="sendAction('redeem_free')">Canjear Gratis (Sello 10)</button>
+            <button onclick="sendAction('reset_cycle')">Reiniciar Ciclo</button>
+          </div>
+
+          <div id="listSection" style="display:none; margin-top:16px;">
+            <div class="row">
+              <select id="filterSelect" onchange="renderAdminList()">
+                <option value="all">Todos los clientes</option>
+                <option value="inactive21">Sin visitar +21 días</option>
+                <option value="inactive30">Sin visitar +30 días</option>
+              </select>
+              <button class="ghost" onclick="copyInactiveForGroup()">Copiar inactivos para grupo</button>
+            </div>
+            <div id="adminList"></div>
           </div>
         </div>
-
-        <div id="adminActions" class="actions" style="display:none;">
-          <button class="action-btn" onclick="sendAction('add_stamp')">+1 Sello</button>
-          <button class="cyan action-btn" onclick="sendAction('redeem_50')">Canjear 50% (Sello 5)</button>
-          <button class="red action-btn" onclick="sendAction('redeem_free')">Canjear Gratis (Sello 10)</button>
-          <button class="action-btn" onclick="sendAction('reset_cycle')">Reiniciar Ciclo</button>
-        </div>
-      </div>
-
-      <div class="footer-note">
-        Sello 5: 50% de descuento · Sello 10: Corte gratis
       </div>
     </div>
   </div>
@@ -209,6 +198,8 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwIdZzb4g5l7aOZeHMqVEOK0oBia5q3I05uMxncAEb0iv8ZHzXsBOjgq53h5tND6jlJ/exec';
     let currentClient = null;
+    let adminPin = '';
+    let adminClients = [];
 
     document.getElementById('searchInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') searchClient();
@@ -219,18 +210,104 @@
       document.querySelectorAll('button').forEach((b) => (b.disabled = busy));
     }
 
-    function getPin() {
-      const pin = document.getElementById('pinInput').value.trim();
-      if (!pin) {
-        alert('Ingresa el PIN del encargado.');
-        return null;
-      }
-      return pin;
-    }
-
     function toggleCreate() {
       const box = document.getElementById('createBox');
       box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function logoutAdmin() {
+      adminPin = '';
+      adminClients = [];
+      document.getElementById('pinInput').value = '';
+      document.getElementById('adminPanel').style.display = 'none';
+      document.getElementById('adminActions').style.display = 'none';
+      document.getElementById('listSection').style.display = 'none';
+      setBusy(false, 'Modo encargado cerrado.');
+    }
+
+    async function unlockAdmin() {
+      const pin = document.getElementById('pinInput').value.trim();
+      if (!pin) return alert('Ingresa el PIN del encargado.');
+      adminPin = pin;
+      await loadAdminList(true);
+    }
+
+    async function loadAdminList(initialUnlock = false) {
+      setBusy(true, 'Cargando lista de clientes...');
+      try {
+        const res = await fetch(`${API_URL}?mode=admin_list&pin=${encodeURIComponent(adminPin)}`);
+        const data = await res.json();
+        if (!data.ok) {
+          adminPin = '';
+          setBusy(false, '');
+          alert(data.error || 'PIN incorrecto.');
+          return;
+        }
+        adminClients = data.clients || [];
+        document.getElementById('adminPanel').style.display = 'block';
+        document.getElementById('listSection').style.display = 'block';
+        if (currentClient) {
+          document.getElementById('adminActions').style.display = 'grid';
+        }
+        renderAdminList();
+        setBusy(false, initialUnlock ? 'Modo encargado activo.' : `Clientes cargados: ${adminClients.length}`);
+      } catch (err) {
+        setBusy(false, 'Error al cargar la lista.');
+      }
+    }
+
+    function renderAdminList() {
+      const filter = document.getElementById('filterSelect').value;
+      const list = adminClients.filter((c) => {
+        if (filter === 'inactive21') return Number(c.dias_sin_visitar) >= 21;
+        if (filter === 'inactive30') return Number(c.dias_sin_visitar) >= 30;
+        return true;
+      });
+
+      const container = document.getElementById('adminList');
+      if (!list.length) {
+        container.innerHTML = '<p style="color:var(--muted);">No hay clientes en este filtro.</p>';
+        return;
+      }
+
+      container.innerHTML = list.map((c) => {
+        const cleanPhone = String(c.telefono || '').replace(/\D/g, '');
+        const days = Number(c.dias_sin_visitar || 0);
+        const warnBadge = days >= 21 ? `<span class="badge warn">${days} días sin venir</span>` : `<span class="badge">${days}d</span>`;
+        return `
+          <div class="list-item">
+            <div>
+              <strong>${escapeHtml(c.nombre)}</strong> · ${escapeHtml(c.telefono)}
+              <div class="badges" style="margin:6px 0 4px;">
+                <span class="badge">Sellos: ${c.sellos}/10</span>
+                ${warnBadge}
+              </div>
+              <small>Frecuencia: ${escapeHtml(c.frecuencia_resumen || 'Sin historial')}</small>
+              <small>Última visita: ${escapeHtml(c.ultima_visita || 'Sin registro')}</small>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button class="ghost" onclick="selectFromAdmin(${c.row})">Abrir</button>
+              ${cleanPhone ? `<a class="wa-link" target="_blank" rel="noopener" href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Hola ${c.nombre}, te saludamos de 1807 Barber Shop MOY. ¡Te esperamos pronto!`) }">WhatsApp</a>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectFromAdmin(row) {
+      const found = adminClients.find((c) => Number(c.row) === Number(row));
+      if (found) selectClient(found);
+    }
+
+    function copyInactiveForGroup() {
+      const inactive = adminClients.filter((c) => Number(c.dias_sin_visitar) >= 21);
+      if (!inactive.length) return alert('No hay clientes con +21 días sin visitar.');
+      const text = [
+        'Clientes sin visitar (+21 días) — 1807 Barber Shop MOY:',
+        ...inactive.map((c) => `- ${c.nombre} | ${c.telefono} | ${c.dias_sin_visitar} días`)
+      ].join('\n');
+      navigator.clipboard?.writeText(text);
+      alert('Lista copiada para pegar en tu grupo de WhatsApp.');
     }
 
     async function searchClient() {
@@ -272,7 +349,9 @@
 
     function selectClient(client) {
       currentClient = client;
-      document.getElementById('adminActions').style.display = 'grid';
+      if (adminPin) {
+        document.getElementById('adminActions').style.display = 'grid';
+      }
       renderCard(client);
     }
 
@@ -318,49 +397,39 @@
     }
 
     async function createClient() {
-      const pin = getPin();
-      if (!pin) return;
-
+      if (!adminPin) return alert('Ingresa el PIN del encargado.');
       const nombre = document.getElementById('newName').value.trim();
       const telefono = document.getElementById('newPhone').value.trim();
-      if (!nombre || !telefono) {
-        alert('Completa nombre y teléfono.');
-        return;
-      }
+      if (!nombre || !telefono) return alert('Completa nombre y teléfono.');
 
       setBusy(true, 'Registrando cliente...');
       try {
-        const data = await postApi({ pin, action: 'create', nombre, telefono });
+        const data = await postApi({ pin: adminPin, action: 'create', nombre, telefono });
         if (!data.ok) {
           setBusy(false, '');
-          alert(data.error || 'No se pudo crear el cliente.');
-          return;
+          return alert(data.error || 'No se pudo crear el cliente.');
         }
         document.getElementById('newName').value = '';
         document.getElementById('newPhone').value = '';
         document.getElementById('createBox').style.display = 'none';
         selectClient(data.client);
-        setBusy(false, 'Cliente registrado.');
+        await loadAdminList();
       } catch (err) {
         setBusy(false, 'Error al guardar el cliente.');
       }
     }
 
     async function sendAction(action) {
-      if (!currentClient) return;
-      const pin = getPin();
-      if (!pin) return;
-
+      if (!currentClient || !adminPin) return;
       setBusy(true, 'Actualizando tarjeta...');
       try {
-        const data = await postApi({ pin, action, row: currentClient.row });
+        const data = await postApi({ pin: adminPin, action, row: currentClient.row });
         if (!data.ok) {
           setBusy(false, '');
-          alert(data.error || 'No se pudo aplicar la acción.');
-          return;
+          return alert(data.error || 'No se pudo aplicar la acción.');
         }
         selectClient(data.client);
-        setBusy(false, 'Tarjeta actualizada.');
+        await loadAdminList();
       } catch (err) {
         setBusy(false, 'Error al actualizar.');
       }
