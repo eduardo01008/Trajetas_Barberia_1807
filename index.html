@@ -225,7 +225,7 @@
           <div id="createBox" style="display:none; margin-bottom:12px;">
             <div class="row"><input id="newName" type="text" placeholder="Nombre completo" /></div>
             <div class="row">
-              <input id="newPhone" type="tel" placeholder="Teléfono (ej. 9999-0000)" />
+              <input id="newPhone" type="tel" placeholder="Teléfono (ej. 9545-8842)" />
               <button class="red" onclick="createClient()">Guardar</button>
             </div>
           </div>
@@ -266,6 +266,20 @@
     document.getElementById('searchInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') searchClient();
     });
+
+    function formatHnPhone(phone) {
+      const digits = String(phone || '').replace(/\D/g, '');
+      if (!digits) return '';
+      const local = digits.startsWith('504') ? digits.slice(3) : digits;
+      return `+504 ${local}`;
+    }
+
+    function waHnUrl(phone, text) {
+      const digits = String(phone || '').replace(/\D/g, '');
+      if (!digits) return '';
+      const full = digits.startsWith('504') ? digits : `504${digits}`;
+      return `https://wa.me/${full}?text=${encodeURIComponent(text)}`;
+    }
 
     function setBusy(busy, msg = '') {
       document.getElementById('status').textContent = msg;
@@ -321,8 +335,9 @@
     function renderAdminList() {
       const filter = document.getElementById('filterSelect').value;
       const list = adminClients.filter((c) => {
-        if (filter === 'inactive21') return Number(c.dias_sin_visitar) >= 21;
-        if (filter === 'inactive30') return Number(c.dias_sin_visitar) >= 30;
+        const days = c.dias_sin_visitar === null || c.dias_sin_visitar === undefined ? null : Number(c.dias_sin_visitar);
+        if (filter === 'inactive21') return days !== null && days >= 21;
+        if (filter === 'inactive30') return days !== null && days >= 30;
         return true;
       });
 
@@ -333,13 +348,20 @@
       }
 
       container.innerHTML = list.map((c) => {
-        const cleanPhone = String(c.telefono || '').replace(/\D/g, '');
-        const days = Number(c.dias_sin_visitar || 0);
-        const warnBadge = days >= 21 ? `<span class="badge warn">${days} días sin venir</span>` : `<span class="badge">${days}d</span>`;
+        const days = c.dias_sin_visitar === null || c.dias_sin_visitar === undefined ? null : Number(c.dias_sin_visitar);
+        let warnBadge = '<span class="badge">Sin fecha</span>';
+        if (days === 0) warnBadge = '<span class="badge ready">Hoy</span>';
+        else if (days === 1) warnBadge = '<span class="badge">Ayer</span>';
+        else if (days !== null && days >= 21) warnBadge = `<span class="badge warn">${days} días sin venir</span>`;
+        else if (days !== null) warnBadge = `<span class="badge">Hace ${days} días</span>`;
+
+        const phoneFormatted = formatHnPhone(c.telefono);
+        const waHref = waHnUrl(c.telefono, `Hola ${c.nombre}, te saludamos de 1807 Barber Shop MOY. ¡Te esperamos pronto!`);
+
         return `
           <div class="list-item">
             <div>
-              <strong>${escapeHtml(c.nombre)}</strong> · ${escapeHtml(c.telefono)}
+              <strong>${escapeHtml(c.nombre)}</strong> · ${escapeHtml(phoneFormatted)}
               <div class="badges" style="margin:6px 0 4px;">
                 <span class="badge">Sellos: ${c.sellos}/10</span>
                 ${warnBadge}
@@ -349,7 +371,7 @@
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
               <button class="ghost" onclick="selectFromAdmin(${c.row})">Abrir</button>
-              ${cleanPhone ? `<a class="wa-link" target="_blank" rel="noopener" href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Hola ${c.nombre}, te saludamos de 1807 Barber Shop MOY. ¡Te esperamos pronto!`) }">WhatsApp</a>` : ''}
+              ${waHref ? `<a class="wa-link" target="_blank" rel="noopener" href="${waHref}">WhatsApp</a>` : ''}
             </div>
           </div>
         `;
@@ -362,11 +384,14 @@
     }
 
     function copyInactiveForGroup() {
-      const inactive = adminClients.filter((c) => Number(c.dias_sin_visitar) >= 21);
+      const inactive = adminClients.filter((c) => {
+        const days = c.dias_sin_visitar === null || c.dias_sin_visitar === undefined ? null : Number(c.dias_sin_visitar);
+        return days !== null && days >= 21;
+      });
       if (!inactive.length) return alert('No hay clientes con +21 días sin visitar.');
       const text = [
         'Clientes sin visitar (+21 días) — 1807 Barber Shop MOY:',
-        ...inactive.map((c) => `- ${c.nombre} | ${c.telefono} | ${c.dias_sin_visitar} días`)
+        ...inactive.map((c) => `- ${c.nombre} | ${formatHnPhone(c.telefono)} | ${c.dias_sin_visitar} días`)
       ].join('\n');
       navigator.clipboard?.writeText(text);
       alert('Lista copiada para pegar en tu grupo de WhatsApp.');
@@ -398,7 +423,7 @@
           const resultsEl = document.getElementById('results');
           data.clients.forEach((c) => {
             const btn = document.createElement('button');
-            btn.textContent = `${c.nombre} (${c.telefono})`;
+            btn.textContent = `${c.nombre} (${formatHnPhone(c.telefono)})`;
             btn.onclick = () => selectClient(c);
             resultsEl.appendChild(btn);
           });
@@ -436,7 +461,7 @@
 
       document.getElementById('cardView').innerHTML = `
         <div class="client-box">
-          <strong>${escapeHtml(c.nombre)}</strong> · <span>${escapeHtml(c.telefono)}</span>
+          <strong>${escapeHtml(c.nombre)}</strong> · <span>${escapeHtml(formatHnPhone(c.telefono))}</span>
           <div class="badges">
             <span class="badge">Sellos: ${c.sellos}/10</span>
             ${status50}
