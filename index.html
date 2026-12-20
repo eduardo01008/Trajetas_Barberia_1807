@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>1807 BARBER SHOP MOY — Tarjeta de Lealtad</title>
+  <title>1807 MOY BARBER SHOP — Tarjeta de Lealtad</title>
   <link rel="icon" type="image/png" href="./Logo.png" />
   <style>
     :root {
@@ -32,7 +32,6 @@
       overflow: hidden;
       box-shadow: 0 14px 36px rgba(7, 20, 48, 0.14);
       animation: cardEnter 0.42s var(--ease) both;
-      will-change: transform, opacity;
     }
     .barber-stripe {
       height: 7px;
@@ -45,7 +44,6 @@
       );
       background-size: 68px 7px;
       animation: stripeSlide 14s linear infinite;
-      will-change: background-position;
     }
     .progress-track {
       height: 3px;
@@ -60,7 +58,6 @@
       transform: translateX(-120%);
       opacity: 0;
       transition: opacity 0.2s ease;
-      will-change: transform, opacity;
     }
     .card.is-busy .progress-bar {
       opacity: 1;
@@ -134,7 +131,6 @@
       color: var(--white);
       font-size: 0.9rem;
       transition: transform 0.16s var(--ease), filter 0.16s var(--ease), opacity 0.2s ease;
-      will-change: transform;
     }
     button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
     button:active:not(:disabled) { transform: scale(0.97); }
@@ -151,7 +147,6 @@
       margin-top: 12px;
       background: #f8fafc;
       animation: panelIn 0.28s var(--ease) both;
-      will-change: transform, opacity;
     }
     .badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
     .badge {
@@ -161,7 +156,6 @@
       font-weight: 700;
       background: #e2e8f0;
       color: var(--navy);
-      transition: transform 0.2s var(--ease);
     }
     .badge.ready { background: #dcfce7; color: #166534; }
     .badge.used { background: #fee2e2; color: #991b1b; }
@@ -176,7 +170,6 @@
       font-size: 0.82rem;
       background: var(--white);
       transition: transform 0.22s var(--ease), background-color 0.22s var(--ease);
-      will-change: transform;
     }
     .slot.done {
       background: var(--navy);
@@ -186,9 +179,7 @@
       animation: stampPop 0.34s var(--ease) both;
     }
     .slot.promo50 { border-color: var(--cyan); }
-    .slot.promo10 { border-color: var(--red); }
     .slot.done.promo50 { box-shadow: inset 0 0 0 2px var(--cyan); }
-    .slot.done.promo10 { box-shadow: inset 0 0 0 2px var(--red); }
     .admin {
       margin-top: 22px;
       padding-top: 16px;
@@ -196,7 +187,7 @@
     }
     .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
     .results { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .panel-anim { animation: panelIn 0.24s var(--ease) both; will-change: transform, opacity; }
+    .panel-anim { animation: panelIn 0.24s var(--ease) both; }
     .list-item {
       border: 1px solid #e2e8f0;
       border-radius: 12px;
@@ -210,7 +201,6 @@
       animation: panelIn 0.26s var(--ease) both;
       animation-delay: calc(var(--i, 0) * 30ms);
       transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
-      will-change: transform, opacity;
     }
     .list-item:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(7, 20, 48, 0.06); }
     .list-item small { color: var(--muted); display: block; margin-top: 3px; }
@@ -225,7 +215,6 @@
       border-radius: 8px;
       cursor: pointer;
       transition: transform 0.16s var(--ease), filter 0.16s var(--ease);
-      will-change: transform;
     }
     .wa-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
     .wa-btn:active { transform: scale(0.97); }
@@ -241,6 +230,7 @@
       font-size: 0.78rem;
       color: var(--muted);
       margin-top: 16px;
+      line-height: 1.45;
     }
 
     @keyframes cardEnter {
@@ -280,52 +270,53 @@
     <div class="progress-track"><div class="progress-bar"></div></div>
     <div class="header">
       <div class="logo-wrap">
-        <img src="./Logo.png" alt="Logo 1807 BARBER SHOP MOY" />
+        <img src="./Logo.png" alt="Logo 1807 MOY BARBER SHOP" />
       </div>
       <div>
-        <small>Programa de Lealtad</small>
-        <h1>1807 BARBER SHOP MOY</h1>
-        <p>Elegancia y estilo · Donde el cliente es familia</p>
+        <small>DONDE EL CLIENTE ES FAMILIA</small>
+        <h1>1807 MOY BARBER SHOP</h1>
+        <p>ELEGANCIA Y ESTILO</p>
       </div>
     </div>
 
     <div class="body">
       <div class="row">
         <input id="searchInput" type="text" placeholder="Busca tu nombre o teléfono" />
-        <button onclick="searchClient()">Buscar</button>
+        <button type="button" onclick="searchClient()">Buscar</button>
       </div>
 
-      <div id="status" class="status"></div>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
       <div id="results" class="results"></div>
       <div id="cardView"></div>
 
       <div class="admin">
         <div class="row">
-          <input id="pinInput" type="password" placeholder="PIN del encargado" />
-          <button class="cyan" onclick="unlockAdmin()">Entrar (Admin)</button>
+          <input id="pinInput" type="password" placeholder="Contraseña del encargado" />
+          <button type="button" class="cyan" onclick="unlockAdmin()">Entrar (Admin)</button>
         </div>
 
         <div id="adminPanel" class="panel-anim" style="display:none;">
           <div class="row">
-            <button class="cyan" onclick="toggleCreate()">+ Nuevo cliente</button>
-            <button onclick="loadAdminList()">Ver lista de clientes</button>
-            <button class="ghost" onclick="logoutAdmin()">Salir</button>
+            <button type="button" class="cyan" onclick="toggleCreate()">+ Nuevo cliente</button>
+            <button type="button" onclick="loadAdminList()">Ver lista de clientes</button>
+            <button type="button" class="ghost" onclick="logoutAdmin()">Salir</button>
           </div>
 
           <div id="createBox" class="panel-anim" style="display:none; margin-bottom:12px;">
             <div class="row"><input id="newName" type="text" placeholder="Nombre completo" /></div>
             <div class="row">
               <input id="newPhone" type="tel" placeholder="Teléfono (ej. 9545-8842)" />
-              <button class="red" onclick="createClient()">Guardar</button>
+              <button type="button" class="red" onclick="createClient()">Guardar</button>
             </div>
           </div>
 
           <div id="adminActions" class="actions panel-anim" style="display:none;">
-            <button onclick="sendAction('add_stamp')">+1 Sello</button>
-            <button class="cyan" onclick="sendAction('redeem_50')">Canjear 50% (Sello 5)</button>
-            <button class="red" onclick="sendAction('redeem_free')">Canjear Gratis (Sello 10)</button>
-            <button onclick="sendAction('reset_cycle')">Reiniciar Ciclo</button>
-            <button class="ghost" style="grid-column: span 2;" onclick="openEditForCurrent()">Editar nombre / teléfono</button>
+            <button type="button" onclick="sendAction('add_stamp')">+1 Sello</button>
+            <button type="button" class="ghost" onclick="sendAction('remove_stamp')">-1 Sello</button>
+            <button type="button" class="cyan" onclick="sendAction('redeem_50')">Canjear 50% (Sello 5)</button>
+            <button type="button" class="red" onclick="sendAction('redeem_free')">Canjear 50% (Sello 10)</button>
+            <button type="button" onclick="confirmResetCycle()">Reiniciar Ciclo</button>
+            <button type="button" class="ghost" onclick="openEditForCurrent()">Editar nombre / teléfono</button>
           </div>
 
           <div id="editBox" class="edit-box panel-anim" style="display:none;">
@@ -333,8 +324,8 @@
             <div class="row"><input id="editName" type="text" placeholder="Nombre completo" /></div>
             <div class="row">
               <input id="editPhone" type="tel" placeholder="Teléfono (ej. 9545-8842)" />
-              <button class="cyan" onclick="saveClientEdit()">Guardar cambios</button>
-              <button class="ghost" onclick="cancelEdit()">Cancelar</button>
+              <button type="button" class="cyan" onclick="saveClientEdit()">Guardar cambios</button>
+              <button type="button" class="ghost" onclick="cancelEdit()">Cancelar</button>
             </div>
           </div>
 
@@ -342,10 +333,10 @@
             <div class="row">
               <select id="filterSelect" onchange="renderAdminList()">
                 <option value="all">Todos los clientes</option>
-                <option value="inactive21">Sin visitar +21 días</option>
-                <option value="inactive30">Sin visitar +30 días</option>
+                <option value="active">Activos (vigentes)</option>
+                <option value="inactive">Inactivos (vencidos)</option>
               </select>
-              <button class="ghost" onclick="copyInactiveForGroup()">Copiar inactivos para grupo</button>
+              <button type="button" class="ghost" onclick="copyInactiveForGroup()">Copiar inactivos para grupo</button>
             </div>
             <div id="adminList"></div>
           </div>
@@ -353,29 +344,43 @@
       </div>
 
       <div class="footer-note">
-        Sello 5: 50% de descuento · Sello 10: Corte gratis
+        Vigencia: 3 meses exactos desde el registro · Sello 5: 50% de descuento · Sello 10: 50% de descuento
       </div>
     </div>
   </div>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwIdZzb4g5l7aOZeHMqVEOK0oBia5q3I05uMxncAEb0iv8ZHzXsBOjgq53h5tND6jlJ/exec';
+
     let currentClient = null;
-    let editingRow = null;
+    let editingClient = null;
     let adminPin = '';
     let adminClients = [];
 
     document.getElementById('searchInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') searchClient();
     });
+    document.getElementById('pinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') unlockAdmin();
+    });
+
+    function getCardState(client) {
+      const days = client.dias_sin_visitar === null || client.dias_sin_visitar === undefined
+        ? null
+        : Number(client.dias_sin_visitar);
+      const isActive = Boolean(client.activo);
+      return {
+        isActive,
+        days,
+        expiryLabel: client.fecha_vencimiento || 'Sin vigencia'
+      };
+    }
 
     function formatHnPhone(phone) {
       const digits = String(phone || '').replace(/\D/g, '');
       if (!digits) return '';
       const local = digits.startsWith('504') ? digits.slice(3) : digits;
-      if (local.length === 8) {
-        return `+504 ${local.slice(0, 4)}-${local.slice(4)}`;
-      }
+      if (local.length === 8) return `+504 ${local.slice(0, 4)}-${local.slice(4)}`;
       return `+504 ${local}`;
     }
 
@@ -385,28 +390,30 @@
       return digits.startsWith('504') ? digits : `504${digits}`;
     }
 
+    function buildWhatsAppMessage(clientName) {
+      return `¡Hola, ${clientName}! ✂️ Ya pasaron unos días desde tu última visita y tu corte pide renovación. Escríbenos para apartar tu espacio en 1807 MOY Barber Shop (DONDE EL CLIENTE ES FAMILIA) y mantener ese estilo impecable. ¡Te esperamos! 💈`;
+    }
+
     function openWhatsAppApp(phone, text) {
       const full = normalizeHnDigits(phone);
       if (!full) return;
       const encoded = encodeURIComponent(text);
+      const webUrl = `https://api.whatsapp.com/send?phone=${full}&text=${encoded}`;
+      const appUrl = `whatsapp://send?phone=${full}&text=${encoded}`;
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
 
       if (isMobile) {
-        // En móvil, whatsapp:// intenta abrir la app nativa y cae a api.whatsapp.com si no responde
-        const appUrl = `whatsapp://send?phone=${full}&text=${encoded}`;
-        const webFallback = `https://api.whatsapp.com/send?phone=${full}&text=${encoded}`;
         const start = Date.now();
         window.location.href = appUrl;
         setTimeout(() => {
           if (Date.now() - start < 1900 && !document.hidden) {
-            window.open(webFallback, '_blank', 'noopener');
+            window.open(webUrl, '_blank', 'noopener');
           }
         }, 1200);
         return;
       }
 
-      // En Windows/escritorio, el protocolo whatsapp:// invoca directamente la app instalada
-      window.location.href = `whatsapp://send?phone=${full}&text=${encoded}`;
+      window.open(webUrl, '_blank', 'noopener');
     }
 
     function setBusy(busy, msg = '') {
@@ -435,7 +442,7 @@
 
     function openEditClient(client) {
       if (!client || !adminPin) return;
-      editingRow = client.row;
+      editingClient = client;
       document.getElementById('editName').value = client.nombre || '';
       const digits = String(client.telefono || '').replace(/\D/g, '');
       const local = digits.startsWith('504') ? digits.slice(3) : digits;
@@ -448,25 +455,32 @@
     }
 
     function cancelEdit() {
-      editingRow = null;
+      editingClient = null;
       showPanel('editBox', false);
     }
 
     async function saveClientEdit() {
-      if (!editingRow || !adminPin) return;
+      if (!editingClient || !adminPin) return;
       const nombre = document.getElementById('editName').value.trim();
       const telefono = document.getElementById('editPhone').value.trim();
       if (!nombre || !telefono) return alert('Completa nombre y teléfono.');
 
       setBusy(true, 'Guardando cambios...');
       try {
-        const data = await postApi({ pin: adminPin, action: 'update_client', row: editingRow, nombre, telefono });
+        const data = await postApi({
+          pin: adminPin,
+          action: 'update_client',
+          id: editingClient.id,
+          row: editingClient.row,
+          nombre,
+          telefono
+        });
         if (!data.ok) {
           setBusy(false, '');
           return alert(data.error || 'No se pudo actualizar.');
         }
         cancelEdit();
-        if (currentClient && Number(currentClient.row) === Number(data.client.row)) {
+        if (currentClient && (currentClient.id === data.client.id || Number(currentClient.row) === Number(data.client.row))) {
           selectClient(data.client);
         }
         await loadAdminList();
@@ -488,7 +502,7 @@
 
     async function unlockAdmin() {
       const pin = document.getElementById('pinInput').value.trim();
-      if (!pin) return alert('Ingresa el PIN del encargado.');
+      if (!pin) return alert('Ingresa la contraseña del encargado.');
       adminPin = pin;
       await loadAdminList(true);
     }
@@ -501,13 +515,18 @@
         if (!data.ok) {
           adminPin = '';
           setBusy(false, '');
-          alert(data.error || 'PIN incorrecto.');
+          alert(data.error || 'Contraseña incorrecta.');
           return;
         }
         adminClients = data.clients || [];
         showPanel('adminPanel', true);
         showPanel('listSection', true);
         if (currentClient) {
+          const refreshed = findClientInAdmin(currentClient.id, currentClient.row);
+          if (refreshed) {
+            currentClient = refreshed;
+            renderCard(refreshed);
+          }
           showPanel('adminActions', true);
         }
         renderAdminList();
@@ -517,12 +536,16 @@
       }
     }
 
+    function findClientInAdmin(id, row) {
+      return adminClients.find((item) => (id && item.id === id) || Number(item.row) === Number(row));
+    }
+
     function renderAdminList() {
       const filter = document.getElementById('filterSelect').value;
       const list = adminClients.filter((c) => {
-        const days = c.dias_sin_visitar === null || c.dias_sin_visitar === undefined ? null : Number(c.dias_sin_visitar);
-        if (filter === 'inactive21') return days !== null && days >= 21;
-        if (filter === 'inactive30') return days !== null && days >= 30;
+        const state = getCardState(c);
+        if (filter === 'active') return state.isActive;
+        if (filter === 'inactive') return !state.isActive;
         return true;
       });
 
@@ -533,12 +556,16 @@
       }
 
       container.innerHTML = list.map((c, idx) => {
-        const days = c.dias_sin_visitar === null || c.dias_sin_visitar === undefined ? null : Number(c.dias_sin_visitar);
-        let warnBadge = '<span class="badge">Sin fecha</span>';
-        if (days === 0) warnBadge = '<span class="badge ready">Hoy</span>';
-        else if (days === 1) warnBadge = '<span class="badge">Ayer</span>';
-        else if (days !== null && days >= 21) warnBadge = `<span class="badge warn">${days} días sin venir</span>`;
-        else if (days !== null) warnBadge = `<span class="badge">Hace ${days} días</span>`;
+        const state = getCardState(c);
+        const statusBadge = state.isActive
+          ? '<span class="badge ready">ACTIVO</span>'
+          : '<span class="badge used">INACTIVO</span>';
+
+        const daysBadge = state.days === null
+          ? '<span class="badge">Sin fecha</span>'
+          : state.days === 0
+            ? '<span class="badge ready">Hoy</span>'
+            : `<span class="badge ${state.isActive ? '' : 'warn'}">Hace ${state.days} días</span>`;
 
         const phoneFormatted = formatHnPhone(c.telefono);
         const hasPhone = Boolean(normalizeHnDigits(c.telefono));
@@ -549,51 +576,54 @@
             <div>
               <strong>${escapeHtml(c.nombre)}</strong> · ${escapeHtml(phoneFormatted)}
               <div class="badges" style="margin:6px 0 4px;">
+                ${statusBadge}
                 <span class="badge">Sellos: ${c.sellos}/10</span>
-                ${warnBadge}
+                ${daysBadge}
               </div>
+              <small>Vence: ${escapeHtml(state.expiryLabel)}</small>
               <small>Frecuencia: ${escapeHtml(c.frecuencia_resumen || 'Sin historial')}</small>
               <small>Última visita: ${escapeHtml(c.ultima_visita || 'Sin registro')}</small>
             </div>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-              <button class="ghost" onclick="selectFromAdmin(${c.row})">Abrir</button>
-              <button class="ghost" onclick="editFromAdmin(${c.row})">Editar</button>
-              ${hasPhone ? `<button class="wa-btn" type="button" onclick="waFromAdmin(${c.row})">WhatsApp</button>` : ''}
+              <button type="button" class="ghost" onclick="selectFromAdmin('${escapeJsAttr(c.id)}', ${c.row})">Abrir</button>
+              <button type="button" class="ghost" onclick="editFromAdmin('${escapeJsAttr(c.id)}', ${c.row})">Editar</button>
+              ${hasPhone ? `<button type="button" class="wa-btn" onclick="waFromAdmin('${escapeJsAttr(c.id)}', ${c.row})">WhatsApp</button>` : ''}
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function waFromAdmin(row) {
-      const c = adminClients.find((item) => Number(item.row) === Number(row));
+    function waFromAdmin(id, row) {
+      const c = findClientInAdmin(id, row);
       if (!c) return;
-      const msg = `Hola ${c.nombre}, te saludamos de 1807 BARBER SHOP MOY. ¡Te esperamos pronto!`;
-      openWhatsAppApp(c.telefono, msg);
+      openWhatsAppApp(c.telefono, buildWhatsAppMessage(c.nombre));
     }
 
-    function selectFromAdmin(row) {
-      const found = adminClients.find((c) => Number(c.row) === Number(row));
+    function selectFromAdmin(id, row) {
+      const found = findClientInAdmin(id, row);
       if (found) selectClient(found);
     }
 
-    function editFromAdmin(row) {
-      const found = adminClients.find((c) => Number(c.row) === Number(row));
+    function editFromAdmin(id, row) {
+      const found = findClientInAdmin(id, row);
       if (found) openEditClient(found);
     }
 
-    function copyInactiveForGroup() {
-      const inactive = adminClients.filter((c) => {
-        const days = c.dias_sin_visitar === null || c.dias_sin_visitar === undefined ? null : Number(c.dias_sin_visitar);
-        return days !== null && days >= 21;
-      });
-      if (!inactive.length) return alert('No hay clientes con +21 días sin visitar.');
+    async function copyInactiveForGroup() {
+      const inactive = adminClients.filter((c) => !getCardState(c).isActive);
+      if (!inactive.length) return alert('No hay clientes INACTIVOS.');
       const text = [
-        'Clientes sin visitar (+21 días) — 1807 BARBER SHOP MOY:',
-        ...inactive.map((c) => `- ${c.nombre} | ${formatHnPhone(c.telefono)} | ${c.dias_sin_visitar} días`)
+        'Clientes INACTIVOS — 1807 MOY BARBER SHOP:',
+        ...inactive.map((c) => `- ${c.nombre} | ${formatHnPhone(c.telefono)} | Vence: ${c.fecha_vencimiento || 'Sin vigencia'}`)
       ].join('\n');
-      navigator.clipboard?.writeText(text);
-      alert('Lista copiada para pegar en tu grupo de WhatsApp.');
+
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('Lista copiada para pegar en tu grupo de WhatsApp.');
+      } catch (err) {
+        alert('No se pudo copiar automáticamente. Revisa los permisos del navegador.');
+      }
     }
 
     async function searchClient() {
@@ -622,6 +652,7 @@
           const resultsEl = document.getElementById('results');
           data.clients.forEach((c) => {
             const btn = document.createElement('button');
+            btn.type = 'button';
             btn.textContent = `${c.nombre} (${formatHnPhone(c.telefono)})`;
             btn.onclick = () => selectClient(c);
             resultsEl.appendChild(btn);
@@ -642,33 +673,40 @@
     }
 
     function renderCard(c) {
+      const state = getCardState(c);
       const slots = Array.from({ length: 10 }, (_, idx) => {
         const n = idx + 1;
         const done = n <= Number(c.sellos) ? 'done' : '';
-        const promo = n === 5 ? 'promo50' : (n === 10 ? 'promo10' : '');
-        const label = n === 5 ? '5 · 50%' : (n === 10 ? '10 · FREE' : n);
+        const promo = (n === 5 || n === 10) ? 'promo50' : '';
+        const label = n === 5 ? '5 · 50%' : (n === 10 ? '10 · 50%' : n);
         return `<div class="slot ${done} ${promo}">${label}</div>`;
       }).join('');
 
+      const stateBadge = state.isActive
+        ? '<span class="badge ready">Estado: ACTIVO</span>'
+        : '<span class="badge used">Estado: INACTIVO</span>';
+
       const status50 = c.canje_50
-        ? '<span class="badge used">50%: Canjeado</span>'
-        : (c.sellos >= 5 ? '<span class="badge ready">50%: Disponible</span>' : '<span class="badge">50%: Pendiente</span>');
+        ? '<span class="badge used">50% (5): Canjeado</span>'
+        : (c.sellos >= 5 ? '<span class="badge ready">50% (5): Disponible</span>' : '<span class="badge">50% (5): Pendiente</span>');
 
       const statusFree = c.canje_gratis
-        ? '<span class="badge used">Gratis: Canjeado</span>'
-        : (c.sellos >= 10 ? '<span class="badge ready">Gratis: Disponible</span>' : '<span class="badge">Gratis: Pendiente</span>');
+        ? '<span class="badge used">50% (10): Canjeado</span>'
+        : (c.sellos >= 10 ? '<span class="badge ready">50% (10): Disponible</span>' : '<span class="badge">50% (10): Pendiente</span>');
 
       document.getElementById('cardView').innerHTML = `
         <div class="client-box">
           <strong>${escapeHtml(c.nombre)}</strong> · <span>${escapeHtml(formatHnPhone(c.telefono))}</span>
           <div class="badges">
+            ${stateBadge}
             <span class="badge">Sellos: ${c.sellos}/10</span>
             ${status50}
             ${statusFree}
             <span class="badge">Ciclos: ${c.ciclos}</span>
           </div>
           <div class="grid">${slots}</div>
-          <small style="color: var(--muted);">Última visita: ${escapeHtml(c.ultima_visita || 'Sin registro')}</small>
+          <small style="color: var(--muted); display:block;">Vencimiento (3 meses): ${escapeHtml(state.expiryLabel)}</small>
+          <small style="color: var(--muted); display:block;">Última visita: ${escapeHtml(c.ultima_visita || 'Sin registro')}</small>
         </div>
       `;
     }
@@ -683,7 +721,7 @@
     }
 
     async function createClient() {
-      if (!adminPin) return alert('Ingresa el PIN del encargado.');
+      if (!adminPin) return alert('Ingresa la contraseña del encargado.');
       const nombre = document.getElementById('newName').value.trim();
       const telefono = document.getElementById('newPhone').value.trim();
       if (!nombre || !telefono) return alert('Completa nombre y teléfono.');
@@ -705,11 +743,23 @@
       }
     }
 
+    function confirmResetCycle() {
+      if (!currentClient || !adminPin) return;
+      if (confirm(`¿Seguro que deseas reiniciar el ciclo de ${currentClient.nombre} a 0 sellos?`)) {
+        sendAction('reset_cycle');
+      }
+    }
+
     async function sendAction(action) {
       if (!currentClient || !adminPin) return;
       setBusy(true, 'Actualizando tarjeta...');
       try {
-        const data = await postApi({ pin: adminPin, action, row: currentClient.row });
+        const data = await postApi({
+          pin: adminPin,
+          action,
+          id: currentClient.id,
+          row: currentClient.row
+        });
         if (!data.ok) {
           setBusy(false, '');
           return alert(data.error || 'No se pudo aplicar la acción.');
@@ -726,7 +776,12 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsAttr(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
   </script>
 </body>
